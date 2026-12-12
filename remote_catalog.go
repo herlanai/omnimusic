@@ -6,7 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
+	"github.com/herlanai/omnigo/omniui/plugins/fetch"
 	"net/http"
 	"net/url"
 	"path"
@@ -20,12 +20,9 @@ var catalogHTTP = &http.Client{Timeout: 12 * time.Second, Transport: &http.Trans
 }}
 
 func remoteJSON(ctx context.Context, address string, out any) error {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
-	if err != nil {
-		return err
-	}
-	req.Header.Set("User-Agent", "OmniMusic/0.1.49")
-	resp, err := catalogHTTP.Do(req)
+	client := fetch.New(fetch.Options{Client: catalogHTTP, MaxBodyBytes: 8 << 20})
+	defer client.Close()
+	resp, err := client.Do(ctx, fetch.Request{Method: http.MethodGet, URL: address, Header: http.Header{"User-Agent": {"OmniMusic/0.1.50"}}})
 	if err != nil {
 		return err
 	}
@@ -33,7 +30,7 @@ func remoteJSON(ctx context.Context, address string, out any) error {
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("music service HTTP %d", resp.StatusCode)
 	}
-	return json.NewDecoder(io.LimitReader(resp.Body, 8<<20)).Decode(out)
+	return json.NewDecoder(resp.Body).Decode(out)
 }
 
 // Archive metadata accepts both scalar and array values.

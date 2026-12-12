@@ -14,7 +14,7 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/HyperparameterSI/golet/backend/plugins/sqlite"
+	"github.com/herlanai/omnigo/omniui/plugins/sqlite"
 )
 
 const recommendationCooldown = 7 * 24 * time.Hour
@@ -45,7 +45,7 @@ func recommendationDB(path string) (*sqlite.DB, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
 		return nil, err
 	}
-	db, err := sqlite.Open(context.Background(), path, sqlite.OpenOptions{BusyTimeout: time.Second})
+	db, err := sqlite.Open(context.Background(), path, sqlite.Options{BusyTimeout: time.Second})
 	if err != nil {
 		return nil, err
 	}
@@ -138,8 +138,8 @@ func cachedRecommendations(path, day, channel, language string, now time.Time, r
 				ON CONFLICT(id,url) DO UPDATE SET provider_id=excluded.provider_id,
 				provider=excluded.provider,title=excluded.title,artist=excluded.artist,
 				language=excluded.language,metadata=excluded.metadata,rank=excluded.rank`,
-				Args: []any{id, providerID, provider, t.Title, t.Artist, t.Source, t.Language, string(metadata), rank}},
-			sqlite.Statement{SQL: "INSERT OR IGNORE INTO eligible VALUES(?,?)", Args: []any{id, t.Source}},
+				Params: []any{id, providerID, provider, t.Title, t.Artist, t.Source, t.Language, string(metadata), rank}},
+			sqlite.Statement{SQL: "INSERT OR IGNORE INTO eligible VALUES(?,?)", Params: []any{id, t.Source}},
 		)
 	}
 	statements = append(statements,
@@ -155,14 +155,14 @@ func cachedRecommendations(path, day, channel, language string, now time.Time, r
 					GROUP BY t.id
 					ORDER BY (t.language=?) DESC,priority,t.id LIMIT 12))
 			WHERE ? OR NOT EXISTS(SELECT 1 FROM recommendation_batches WHERE day=? AND channel=? AND language=?)`,
-			Args: []any{token, day, channel, language, now.Add(-recommendationCooldown).Unix(), language, refresh, day, channel, language}},
+			Params: []any{token, day, channel, language, now.Add(-recommendationCooldown).Unix(), language, refresh, day, channel, language}},
 		sqlite.Statement{SQL: `INSERT INTO recommendation_history(id,first_recommended,last_recommended)
 			SELECT json_extract(j.value,'$.ID'),?,? FROM recommendation_batches b,json_each(b.picks) j
 			WHERE b.token=?
 			ON CONFLICT(id) DO UPDATE SET last_recommended=excluded.last_recommended`,
-			Args: []any{now.Unix(), now.Unix(), token}},
+			Params: []any{now.Unix(), now.Unix(), token}},
 	)
-	statements = append(statements, sqlite.Statement{SQL: "DELETE FROM recommendation_batches WHERE token=? AND picks='[]'", Args: []any{token}})
+	statements = append(statements, sqlite.Statement{SQL: "DELETE FROM recommendation_batches WHERE token=? AND picks='[]'", Params: []any{token}})
 	if _, err := db.Transaction(ctx, statements); err != nil {
 		return nil, err
 	}

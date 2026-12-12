@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/HyperparameterSI/golet/backend/plugins/sqlite"
+	"github.com/herlanai/omnigo/omniui/plugins/sqlite"
 )
 
 func (s *studio) remotePool(channel string) []track { return s.remotePools[channel] }
@@ -25,9 +25,9 @@ func (s *studio) storeRemoteInventory(channel string, tracks []track) error {
 		}
 		statements = append(statements, sqlite.Statement{SQL: `INSERT INTO remote_inventory VALUES(?,?,?,?)
 		ON CONFLICT(channel,source) DO UPDATE SET metadata=excluded.metadata,fetched_at=excluded.fetched_at`,
-			Args: []any{channel, song.Source, string(data), time.Now().Unix()}})
+			Params: []any{channel, song.Source, string(data), time.Now().Unix()}})
 	}
-	statements = append(statements, sqlite.Statement{SQL: "DELETE FROM remote_inventory WHERE fetched_at<?", Args: []any{time.Now().Add(-14 * 24 * time.Hour).Unix()}})
+	statements = append(statements, sqlite.Statement{SQL: "DELETE FROM remote_inventory WHERE fetched_at<?", Params: []any{time.Now().Add(-14 * 24 * time.Hour).Unix()}})
 	_, err = db.Transaction(context.Background(), statements)
 	return err
 }
