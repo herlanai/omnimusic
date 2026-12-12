@@ -5,7 +5,7 @@ go 1.27.3
 require (
 	github.com/HyperparameterSI/golet v0.0.0
 	github.com/hajimehoshi/go-mp3 v0.3.4
-	github.com/herlanai/omnigo v0.1.15
+	github.com/herlanai/omnigo v0.1.16
 	github.com/mewkiz/flac v1.0.13
 )
 
