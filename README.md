@@ -33,7 +33,7 @@ python3 tools/build_comments.py 2012-05.parquet 2016-10.parquet 2024-01.parquet
 
 ## 开发与构建
 
-需要 Go 1.27.3 或更高版本。远程曲库请求和推荐缓存使用 [OmniGo v0.1.14](https://github.com/herlanai/omnigo/tree/v0.1.14) 的 Fetch 和 SQLite 插件，运行 `go mod download` 即可获取。窗口、原生控件和音频仍依赖 Golet。项目按 Golet 官方本地源码模式使用同级 golet 目录。当前验证的框架提交为 c1a190e95c77f01ad2f42388eb9a1c74fdfe0ad5。新环境可先运行以下命令准备框架。
+需要 Go 1.27.3 或更高版本。远程曲库请求和推荐缓存使用 [OmniGo v0.1.15](https://github.com/herlanai/omnigo/tree/v0.1.15) 的 Fetch 和 SQLite 插件，运行 `go mod download` 即可获取。窗口、原生控件和音频仍依赖 Golet。项目按 Golet 官方本地源码模式使用同级 golet 目录。当前验证的框架提交为 c1a190e95c77f01ad2f42388eb9a1c74fdfe0ad5。新环境可先运行以下命令准备框架。
  
 ```sh
 git clone https://github.com/HyperparameterSI/golet ../golet
